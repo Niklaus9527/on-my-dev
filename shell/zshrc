@@ -1,0 +1,92 @@
+# ==============================================================================
+# Zsh Configuration (Oh My Zsh + Starship + fzf + iTerm2 Shell Integration)
+# ==============================================================================
+
+# Homebrew (Apple Silicon)
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# User local binaries (starship, fzf, etc.)
+export PATH="$HOME/.local/bin:$PATH"
+
+# NVM (Node Version Manager)
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+
+# Optional manual proxy toggle helpers (not auto-enabled since Clash TUN mode is active)
+proxy_on() {
+  export HTTPS_PROXY="http://127.0.0.1:7890"
+  export HTTP_PROXY="http://127.0.0.1:7890"
+  export NO_PROXY="localhost,127.0.0.1,::1"
+  export https_proxy="$HTTPS_PROXY" http_proxy="$HTTP_PROXY" no_proxy="$NO_PROXY"
+  echo "Terminal proxy ON (127.0.0.1:7890)"
+}
+
+proxy_off() {
+  unset HTTPS_PROXY HTTP_PROXY NO_PROXY https_proxy http_proxy no_proxy
+  echo "Terminal proxy OFF"
+}
+
+# History settings
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_SAVE_NO_DUPS
+setopt SHARE_HISTORY
+
+# Oh My Zsh
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""  # Managed by Starship
+
+# Plugins (note: zsh-syntax-highlighting must be last)
+plugins=(
+  git
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+
+source "$ZSH/oh-my-zsh.sh"
+
+# Dracula colors for zsh-syntax-highlighting & autosuggestions
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6272a4"
+ZSH_HIGHLIGHT_STYLES[command]="fg=#50fa7b"
+ZSH_HIGHLIGHT_STYLES[builtin]="fg=#8be9fd"
+ZSH_HIGHLIGHT_STYLES[alias]="fg=#50fa7b"
+ZSH_HIGHLIGHT_STYLES[function]="fg=#50fa7b"
+ZSH_HIGHLIGHT_STYLES[precommand]="fg=#bd93f9"
+ZSH_HIGHLIGHT_STYLES[path]="fg=#f8f8f2,underline"
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]="fg=#f1fa8c"
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]="fg=#f1fa8c"
+ZSH_HIGHLIGHT_STYLES[unknown-token]="fg=#ff5555"
+ZSH_HIGHLIGHT_STYLES[option]="fg=#ffb86c"
+
+# fzf key bindings & fuzzy completion (Dracula theme)
+if command -v fzf >/dev/null 2>&1; then
+  export FZF_DEFAULT_OPTS=" \
+--color=fg:#f8f8f2,bg:#282a36,hl:#bd93f9 \
+--color=fg+:#f8f8f2,bg+:#44475a,hl+:#bd93f9 \
+--color=info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6 \
+--color=marker:#ff79c6,spinner:#ffb86c,header:#6272a4 \
+--multi"
+  source <(fzf --zsh)
+fi
+
+# iTerm2 Shell Integration
+if [ -e "${HOME}/.iterm2_shell_integration.zsh" ]; then
+  source "${HOME}/.iterm2_shell_integration.zsh"
+fi
+
+# Starship prompt
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
+
+# neofetch alias & auto-display on interactive iTerm2 startup
+if command -v fastfetch >/dev/null 2>&1; then
+  alias neofetch="fastfetch -c neofetch"
+  if [[ -o interactive && "$TERM_PROGRAM" == "iTerm.app" ]]; then
+    fastfetch -c neofetch
+  fi
+fi
